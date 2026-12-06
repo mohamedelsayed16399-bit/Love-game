@@ -1,6 +1,8 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0359 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
-// المشروع: Love-game | الكاش: love-game-v2 | CORE من لقطة المصدر الحقيقي (sources/Love-game/) فقط
-const CACHE = 'love-game-v2';
+// المشروع: Love-game | الكاش: love-game-<CACHE_VERSION> | CORE من لقطة المصدر الحقيقي (sources/Love-game/) فقط
+// عند أي تحديث للملفات: غيّر قيمة CACHE_VERSION عشان الكاش القديم يتنضف والتحديث يوصل للمستخدمين
+const CACHE_VERSION = '2026-12-06-1';
+const CACHE = 'love-game-' + CACHE_VERSION;
 const CORE = ['./', './index.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
