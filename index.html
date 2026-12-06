@@ -85,6 +85,15 @@ button.b.pw{background:linear-gradient(135deg,var(--gold),#ff8a3d);color:#3a2300
 details{width:100%;text-align:start;background:rgba(127,127,127,.1);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.8}details summary{cursor:pointer;font-weight:700}
 .stt{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;font-size:13px}.stt div{background:rgba(127,127,127,.12);border-radius:10px;padding:6px}.stt b{display:block;color:var(--accent);font-size:18px}
 @media (prefers-reduced-motion:reduce){#hearts{display:none}.fl,.cf{animation-duration:.01s}}
+/* sim-fix4: tap targets >=44px */
+input{min-height:44px}
+button.b{min-height:44px}
+.seg button{min-height:44px}
+.util{min-height:44px;min-width:44px!important}
+.rooms button{min-height:44px}
+#sheet .hd button{width:44px;height:44px}
+.qk button,.fxr button{min-height:44px;min-width:44px}
+details summary{min-height:44px;display:flex;align-items:center}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
