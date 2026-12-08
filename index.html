@@ -148,7 +148,7 @@ const shuf=a=>{a=a.slice();for(let m=a.length-1;m>0;m--){const x=Math.floor(Math
 const CH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode=()=>Array.from({length:5},()=>CH[Math.floor(Math.random()*CH.length)]).join("");
 const sref=c=>ref(rdb,BASE+c+"/state"),cref=c=>ref(rdb,BASE+c+"/chat");
-const myRooms=()=>{try{return JSON.parse(ls.get("lg_rooms")||"[]")}catch(e){return[]}};
+const myRooms=()=>{try{const v=JSON.parse(ls.get("lg_rooms")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
 const addRoom=(c,n)=>{const r=myRooms().filter(x=>x.c!=c);r.unshift({c,n:n||""});ls.set("lg_rooms",JSON.stringify(r.slice(0,5)))};
 const dropRoom=c=>ls.set("lg_rooms",JSON.stringify(myRooms().filter(x=>x.c!=c)));
 
