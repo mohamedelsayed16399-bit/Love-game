@@ -118,6 +118,14 @@ const firebaseConfig={
   messagingSenderId:"7096177936",
   appId:"1:7096177936:web:bad481d5466115d2b00195"
 };
+/* SIM-FIX-14: the Firebase RTDB SDK caches values under localStorage keys
+   starting with "firebase:" and JSON.parses them unguarded inside getDatabase()
+   (DOMStorageWrapper.get -> jsonEval). A corrupted value (e.g. the
+   "firebase:host:<db host>" repo-info cache) throws synchronously and kills
+   this whole module before render() -- blank first paint (R14 corruptStorage:
+   bodyLen 13, 1 pageerror). Validate every firebase: entry first and drop the
+   ones that do not parse, so the SDK re-derives them from the network. */
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.indexOf("firebase:")===0){try{JSON.parse(localStorage.getItem(k))}catch(e){try{localStorage.removeItem(k)}catch(e2){}}}}}catch(e){}
 const rdb=getDatabase(initializeApp(firebaseConfig));
 const $=x=>document.getElementById(x);
 const BASE="love-game/rooms/";
@@ -293,7 +301,7 @@ function renderTalk(m){head(m);const h=document.createElement("h2");h.textConten
  if(!talkDeck.length)talkBuild();
  const ch=dv(m,"seg");TCATS.forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;if(talkCat==k)b.className="on";b.onclick=()=>{talkCat=k;talkShowFav=false;talkBuild();render()};ch.appendChild(b)});
  ch.style.flexWrap="wrap";
- const tn=dv(m,"dd","");tn.style.cssText+=";display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap";const nm=JSON.parse(ls.get("lg_talknames")||"[\"أنا\",\"حبيبي\"]");const tIn=nm.map((v,k)=>{const i=document.createElement("input");i.value=v;i.maxLength=12;i.style.cssText="width:100px;padding:4px 8px;font-size:13px;text-align:center";i.onchange=()=>{ls.set("lg_talknames",JSON.stringify(tIn.map(x=>x.value.trim()||"؟")));setTurn()};return i});const tLab=document.createElement("b");tLab.style.cssText="width:100%;text-align:center";tn.appendChild(tIn[0]);tn.appendChild(tIn[1]);tn.appendChild(tLab);let turn=0;const setTurn=()=>{tLab.textContent="🎯 الدور على: "+(tIn[turn%2].value.trim()||"؟")};setTurn();
+ const tn=dv(m,"dd","");tn.style.cssText+=";display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap";let nm=["أنا","حبيبي"];try{const _tn=JSON.parse(ls.get("lg_talknames")||"null");if(Array.isArray(_tn)&&_tn.length)nm=_tn}catch(e){}const tIn=nm.map((v,k)=>{const i=document.createElement("input");i.value=v;i.maxLength=12;i.style.cssText="width:100px;padding:4px 8px;font-size:13px;text-align:center";i.onchange=()=>{ls.set("lg_talknames",JSON.stringify(tIn.map(x=>x.value.trim()||"؟")));setTurn()};return i});const tLab=document.createElement("b");tLab.style.cssText="width:100%;text-align:center";tn.appendChild(tIn[0]);tn.appendChild(tIn[1]);tn.appendChild(tLab);let turn=0;const setTurn=()=>{tLab.textContent="🎯 الدور على: "+(tIn[turn%2].value.trim()||"؟")};setTurn();
  const card=dv(m,"dd","");card.style.cssText+=";font-size:18px;min-height:110px;display:flex;align-items:center;justify-content:center;white-space:pre-line";
  const info=dv(m,"","");info.style.cssText="font-size:12px;text-align:center;opacity:.7";
  const favBox=dv(m,"");

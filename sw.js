@@ -1,7 +1,7 @@
 // مسودة service worker محلية — دورة تطوير ثانية في حلقة 2026-11-30_0359 (مشتقة من قائمة ملفات المصدر الحقيقي، لم تُختبر بالتشغيل)
 // المشروع: Love-game | الكاش: love-game-<CACHE_VERSION> | CORE من لقطة المصدر الحقيقي (sources/Love-game/) فقط
 // عند أي تحديث للملفات: غيّر قيمة CACHE_VERSION عشان الكاش القديم يتنضف والتحديث يوصل للمستخدمين
-const CACHE_VERSION = '2026-12-06-5';
+const CACHE_VERSION = '2026-12-09-1';
 const CACHE = 'love-game-' + CACHE_VERSION;
 const PREFIX = 'love-game-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
