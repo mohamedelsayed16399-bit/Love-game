@@ -1318,13 +1318,13 @@ function shareCard(){
   });
   g.textAlign='center';g.fillStyle='#8a6478';g.font='700 28px Cairo, sans-serif';
   g.fillText('mohamedelsayed16399-bit.github.io/Love-game',W/2,H-60);
-  const url=c.toDataURL('image/png');
+  const url=c.toDataURL('image/jpeg',0.86);
   const w=LG.sheet('<div class="h3" style="margin-bottom:10px">كارت النتيجة</div>'
    +'<img src="'+url+'" alt="كارت النتيجة" style="width:100%;border-radius:18px;display:block">'
    +'<div class="col" style="margin-top:12px"><button class="btn" id="card-dl">نزّل الصورة</button>'
    +'<button class="btn ghost" data-close="1">إغلاق</button></div>');
   w.querySelector('#card-dl').onclick=function(){
-    const a=document.createElement('a');a.href=url;a.download='love-card.png';a.click();
+    const a=document.createElement('a');a.href=url;a.download='love-card.jpg';a.click();
   };
 }
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -1370,9 +1370,12 @@ async function enter(code){
   const f=await fb();
   ON.code=code;ON.on=true;
   const pre=f.api.ref(f.db,P0(code)+'/pr/'+S.uid);
+  try{
   await f.api.set(pre,{on:true,t:f.api.serverTimestamp(),ty:1});
+  console.log('v2:step presence ok');
   await f.api.set(f.api.ref(f.db,P0(code)+'/state/v2/p/'+S.uid),{n:S.me||'لاعب'});
-  f.api.onDisconnect(pre).remove();
+  console.log('v2:step name ok');
+  try{f.api.onDisconnect(pre).remove();console.log('v2:step ondisconnect ok')}catch(e1){console.error('v2:ondisconnect fail',e1&&e1.stack)}
   const un=f.api.onValue(f.api.ref(f.db,P0(code)+'/pr'),sn=>{
     const v=sn.val()||{};
     const other=Object.keys(v).filter(k=>k!==S.uid)[0];
@@ -1380,13 +1383,15 @@ async function enter(code){
     LG.render();
   });
   ON.unP=un;
+  console.log('v2:step subscribe ok');
+  }catch(e){console.error('v2:enter fail',e&&e.stack);throw e}
   LG.toast('اتصلتوا بالغرفة '+code);
   LG.go('online');
 }
 function pushAns(i,v){
   if(!ON.on||!SES)return;
   fb().then(f=>{
-    f.api.set(f.api.ref(f.db,P0(ON.code)+'/state/v2/a/'+SES.stKey+'/'+i+'/'+S.uid),v).catch(()=>{});
+    f.api.set(f.api.ref(f.db,P0(ON.code)+'/state/v2/a/'+SES.stKey+'/'+i+'/'+S.uid),v).catch(e=>console.error('v2:ans fail',e&&e.stack));
   });
 }
 function subStation(){
@@ -1434,11 +1439,11 @@ MOUNT.online=function(){
     const c=($('#on-code').value||'').trim().toUpperCase();
     if(c.length!==5){LG.toast('الكود ٥ حروف');return}
     if(!S.me){LG.toast('اكتب اسمك الأول');LG.go('onboard');return}
-    onlineJoin(c).catch(e=>LG.toast('مش قادر أتصل'));
+    onlineJoin(c).catch(e=>{console.error('v2:join fail',e&&e.stack);LG.toast('مش قادر أتصل')});
   };
   if(nn)nn.onclick=function(){
     if(!S.me){LG.toast('اكتب اسمك الأول');LG.go('onboard');return}
-    onlineCreate().catch(e=>LG.toast('مش قادر أعمل غرفة'));
+    onlineCreate().catch(e=>{console.error('v2:create fail',e&&e.stack);LG.toast('مش قادر أعمل غرفة')});
   };
   if(ns)ns.onclick=function(){
     const nx=LG.nextStation();
